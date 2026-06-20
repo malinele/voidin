@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoidIn</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="v-app" role="application" aria-label="VoidIn controls">
+    <header class="v-header">
+      <div class="v-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="3.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="v-titles">
+        <h1 class="v-title">VoidIn</h1>
+        <p class="v-sub" id="v-sub">Feed is hidden.</p>
+      </div>
+    </header>
+
+    <section class="v-stage" aria-live="polite">
+      <button
+        type="button"
+        id="v-toggle"
+        class="v-toggle"
+        role="switch"
+        aria-checked="true"
+        aria-describedby="v-sub"
+      >
+        <span class="v-toggle__label" id="v-toggle-label">Enter the Void</span>
+        <span class="v-toggle__indicator" aria-hidden="true">
+          <span class="v-toggle__knob"></span>
+        </span>
+      </button>
+
+      <p class="v-hint" id="v-hint">
+        LinkedIn is now silent. Sidebars, messaging, and jobs stay intact.
+      </p>
+    </section>
+
+    <footer class="v-footer">
+      <label class="v-row">
+        <input type="checkbox" id="v-debug" />
+        <span>Debug logging</span>
+      </label>
+      <p class="v-meta">v1.0.0 &middot; LinkedIn only</p>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

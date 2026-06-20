@@ -1,0 +1,45 @@
+/*
+ * VoidIn — content.css
+ * Styles applied at document_start so the feed never paints before the JS observer takes over.
+ *
+ * Strategy:
+ *   - Try the stable semantic main column first (`main[role="main"]`, `main`, `[role="main"]`).
+ *   - Fall back to BEM contains match on the long-standing `.scaffold-layout__main` class,
+ *     which LinkedIn may keep with or without an obfuscation suffix.
+ *   - Hide any direct child whose descendants include feed markers (`feed-shared-update-v2`,
+ *     `feed-shared-update-list`, `data-view-name*="feed"`, etc.).
+ *   - We use the `*=` attribute selector on `class` via `:has()` for substring resilience
+ *     against obfuscation suffixes LinkedIn appends to long-standing class names.
+ *   - `:has()` requires Chrome 105+ / Firefox 121+ — we set `minimum_chrome_version: 105` in the
+ *     manifest. Older browsers degrade gracefully (MutationObserver in content.js still hides).
+ */
+
+/* Primary: stable semantic main column. */
+main[role="main"] > div:has([data-view-name="feed-container"]),
+main[role="main"] > div:has([data-view-name*="feed"]),
+main[role="main"] > div:has(.feed-shared-update-list),
+main[role="main"] > div:has(.feed-shared-update-v2),
+main[role="main"] > div:has([class*="feed-shared"]),
+main > div:has([data-view-name*="feed"]),
+main > div:has([class*="feed-shared"]),
+
+/* Secondary: BEM contains match. */
+[class*="scaffold-layout__main"] > div:has([data-view-name="feed-container"]),
+[class*="scaffold-layout__main"] > div:has([data-view-name*="feed"]),
+[class*="scaffold-layout__main"] > div:has(.feed-shared-update-list),
+[class*="scaffold-layout__main"] > div:has(.feed-shared-update-v2),
+[class*="scaffold-layout__main"] > div:has([class*="feed-shared"]) {
+  display: none !important;
+}
+
+/* Hard-hide anything we've explicitly tagged from JS (the MutationObserver path). */
+.voidin-feed-hidden {
+  display: none !important;
+}
+
+/* Hide the dedicated "Feed" nav item in the left rail to prevent accidental clicks back into it.
+   This is a nice-to-have; the main goal is hiding the central stream. */
+[aria-label="Feed"] {
+  /* Commented out by default — uncomment if you also want the nav entry hidden.
+  display: none !important; */
+}

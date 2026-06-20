@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint:
+    name: Syntax + manifest check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax-check content.js and popup.js
+        run: |
+          node --check content.js
+          node --check popup.js
+          echo "JS syntax OK"
+
+      - name: Validate manifest.json
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+            if (m.manifest_version !== 3) { console.error('manifest_version must be 3'); process.exit(1); }
+            if (!m.name || !m.version) { console.error('name and version required'); process.exit(1); }
+            const cs = m.content_scripts || [];
+            if (!cs.length) { console.error('at least one content_scripts entry required'); process.exit(1); }
+            for (const entry of cs) {
+              if (!Array.isArray(entry.matches) || !entry.matches.length) {
+                console.error('content_scripts entry missing matches'); process.exit(1);
+              }
+              for (const f of (entry.js || [])) { if (!fs.existsSync(f)) { console.error('missing js file: ' + f); process.exit(1); } }
+              for (const f of (entry.css || [])) { if (!fs.existsSync(f)) { console.error('missing css file: ' + f); process.exit(1); } }
+            }
+            if (!fs.existsSync('popup.html')) { console.error('popup.html missing'); process.exit(1); }
+            console.log('manifest OK');
+          "
+
+      - name: Verify all referenced files exist
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+            const all = new Set();
+            for (const entry of m.content_scripts || []) {
+              for (const f of entry.js || []) all.add(f);
+              for (const f of entry.css || []) all.add(f);
+            }
+            for (const f of all) {
+              if (!fs.existsSync(f)) { console.error('manifest references missing file: ' + f); process.exit(1); }
+            }
+            // Check the popup references its css + js
+            const popup = fs.readFileSync('popup.html', 'utf8');
+            for (const ref of ['popup.css', 'popup.js']) {
+              if (!popup.includes(ref)) { console.error('popup.html missing reference: ' + ref); process.exit(1); }
+            }
+            console.log('all referenced files exist');
+          "
+
+      - name: Verify icons exist
+        run: |
+          test -f icons/icon16.png || (echo "missing icons/icon16.png" && exit 1)
+          test -f icons/icon48.png || (echo "missing icons/icon48.png" && exit 1)
+          test -f icons/icon128.png || (echo "missing icons/icon128.png" && exit 1)
+          echo "icons OK"

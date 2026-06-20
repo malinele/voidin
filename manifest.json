@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "VoidIn",
+  "version": "1.6.1",
+  "description": "Hide the LinkedIn feed. Keep everything else. Enter the Void.",
+  "author": "VoidIn",
+  "minimum_chrome_version": "105",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "VoidIn — Hide LinkedIn Feed",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.linkedin.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "permissions": ["storage"],
+  "host_permissions": ["*://*.linkedin.com/*"]
+}
